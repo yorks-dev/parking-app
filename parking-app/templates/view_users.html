@@ -1,0 +1,117 @@
+{% extends "admin_base.html" %}
+
+{% block title %} View Users {% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+  <div class="card shadow-md">
+    <div class="card-body p-4">
+      <div class="mt-1">
+        <h2>List of Registered Users</h2>
+        <br>
+        <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+
+          <!-- Search Fields -->
+          <form class="row g-2 mb-3">
+            <div class="col-md-4">
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                <input type="text" id="searchById" class="form-control" placeholder="Search by ID">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" id="searchByUsername" class="form-control" placeholder="Search by Username">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                <input type="text" id="searchByZip" class="form-control" placeholder="Search by ZIP Code">
+              </div>
+            </div>
+          </form>
+
+
+          <!-- Table -->
+          <table class="table table-bordered table-hover table-striped mt-3" id="userTable">
+            <thead class="table-success">
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>ZIP Code</th>
+                <th>Date of Birth</th>
+                <th>Reservations</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in all_users %}
+              <tr class="clickable-row" data-href="{{ url_for('view_user_details', user_id=user.id) }}"
+                style="cursor: pointer;">
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.fullname }}</td>
+                <td>{{ user.zip_code }}</td>
+                <td>{{ user.dob }}</td>
+                <td>{{ user.reservations | length }}</td>
+                <td>
+                  <a href="{{ url_for('view_user_details', user_id=user.id) }}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Handle clickable rows (excluding the button)
+      document.querySelectorAll(".clickable-row").forEach(function (row) {
+        row.addEventListener("click", function (e) {
+          if (!e.target.closest("a")) {
+            window.location = this.dataset.href;
+          }
+        });
+      });
+
+      // Handle search filters
+      const searchById = document.getElementById("searchById");
+      const searchByUsername = document.getElementById("searchByUsername");
+      const searchByZip = document.getElementById("searchByZip");
+      const tableRows = document.querySelectorAll("#userTable tbody tr");
+
+      function filterTable() {
+        const idValue = searchById.value.toLowerCase();
+        const usernameValue = searchByUsername.value.toLowerCase();
+        const zipValue = searchByZip.value.toLowerCase();
+
+        tableRows.forEach(row => {
+          const id = row.cells[0].innerText.toLowerCase();
+          const username = row.cells[1].innerText.toLowerCase();
+          const zip = row.cells[3].innerText.toLowerCase();
+
+          const matchesId = !idValue || id.includes(idValue);
+          const matchesUsername = !usernameValue || username.includes(usernameValue);
+          const matchesZip = !zipValue || zip.includes(zipValue);
+
+          row.style.display = (matchesId && matchesUsername && matchesZip) ? "" : "none";
+        });
+      }
+
+      [searchById, searchByUsername, searchByZip].forEach(input => {
+        input.addEventListener("input", filterTable);
+      });
+    });
+  </script>
+
+
+  {% endblock %}

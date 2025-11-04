@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+
+{% block title %} Admin Refined Search {% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    {% if error_message %}
+      <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        {{ error_message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endif %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h2>Admin Refined Search</h2>
+      <form method="POST" action="{{ url_for('admin_refined_search') }}" class="d-flex flex-wrap gap-2 align-items-center mt-4">
+
+        <div class="input-group" style="width: 200px;">
+          <span class="input-group-text"><i class="bi bi-filter"></i></span>
+          <select name="search_type" class="form-select" required>
+            <option value="lot" {% if request.form.get('search_type') == 'lot' %}selected{% endif %}>Lot ID</option>
+            <option value="spot" {% if request.form.get('search_type') == 'spot' %}selected{% endif %}>Spot ID</option>
+          </select>
+        </div>
+
+        <div class="input-group" style="width: 200px;">
+          <span class="input-group-text"><i class="bi bi-key"></i></span>
+          <input type="number" name="search_id" class="form-control" placeholder="Enter ID" value="{{ request.form.get('search_id', '') }}" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="bi bi-search me-1"></i> Search
+        </button>
+        <button type="reset" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-x-circle me-1"></i> Clear
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}  

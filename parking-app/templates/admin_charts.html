@@ -1,0 +1,97 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Charts{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <h2 class="text-primary mb-4">
+    <i class="bi bi-bar-chart-fill me-2"></i>Parking Insights Dashboard
+  </h2>
+
+  <div class="row g-4 mb-4">
+    <!-- Donut Chart -->
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title text-secondary mb-3">Total Spot Status</h5>
+          <canvas id="spotStatusChart" width="300" height="300" style="max-width: 100%;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="col-md-8">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title text-secondary mb-3">Reservation Duration Distribution</h5>
+          <canvas id="durationChart" height="180" style="max-width: 100%;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  fetch("{{ url_for('admin_charts_data') }}")
+    .then(response => response.json())
+    .then(data => {
+      console.log("Data:", data);  // DEBUG
+
+      // Donut Chart: Spot Status
+      new Chart(document.getElementById("spotStatusChart"), {
+        type: "doughnut",
+        data: {
+          labels: data.spotStatus.labels,
+          datasets: [{
+            data: data.spotStatus.data,
+            backgroundColor: ['#dc3545', '#198754'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${ctx.formattedValue} spots`
+              }
+            }
+          }
+        }
+      });
+
+      // Bar Chart: Reservation Duration
+      new Chart(document.getElementById("durationChart"), {
+        type: "bar",
+        data: {
+          labels: data.reservationDurations.labels,
+          datasets: [{
+            label: "Reservations",
+            data: data.reservationDurations.data,
+            backgroundColor: "#ffc107",
+            borderColor: "#e0a800",
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 100 }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    });
+});
+</script>
+{% endblock %}

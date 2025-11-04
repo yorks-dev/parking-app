@@ -1,0 +1,103 @@
+{% extends "user_base.html" %}
+{% block title %}User Charts{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <h2 class="text-primary mb-4">
+    <i class="bi bi-bar-chart-line-fill me-2"></i> Parking Activity Summary
+  </h2>
+
+  <div class="row g-4 mb-4">
+
+    <!-- Chart 1: Reservation Duration Distribution -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title text-secondary mb-3">Reservation Duration Distribution</h5>
+          <canvas id="durationChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Reservations by Day of Week -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title text-secondary mb-3">Reservations by Day of the Week</h5>
+          <canvas id="weekdayChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  fetch("{{ url_for('user_charts_data') }}")
+    .then(response => response.json())
+    .then(data => {
+      // Duration Distribution Chart
+      new Chart(document.getElementById("durationChart"), {
+        type: "bar",
+        data: {
+          labels: data.reservationDurations.labels,
+          datasets: [{
+            label: "No. of Reservations",
+            data: data.reservationDurations.data,
+            backgroundColor: "#0dcaf0",
+            borderColor: "#31d2f2",
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+
+      // Reservations by Day of the Week Chart
+      new Chart(document.getElementById("weekdayChart"), {
+        type: "bar",
+        data: {
+          labels: data.reservationsByDay.labels,
+          datasets: [{
+            label: "Reservations",
+            data: data.reservationsByDay.data,
+            backgroundColor: "#198754",
+            borderColor: "#157347",
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    });
+});
+</script>
+{% endblock %}

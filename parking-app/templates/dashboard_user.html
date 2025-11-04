@@ -1,0 +1,469 @@
+{% extends "user_base.html" %}
+
+{% block title %} User Dashboard {% endblock %}
+
+{% block content %}
+<div class="container mt-5 pb-5">
+
+    <!-- For error message -->
+    {% if general_error_message %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ general_error_message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% elif general_success_message %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ general_success_message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- Search Form -->
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <div class="mt-1">
+                <h2>Search Parking Lots</h2>
+                <p class="text-muted" style="margin-top:10px;">Please enter state and city compulsory</p>
+                <form method="POST" action="{{ url_for('search_available_parking_lots') }}"
+                    class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <select class="form-select" id="state" name="state" required>
+                            <option value="" disabled {% if not request.args.get('state') %}selected{% endif %}>State *
+                            </option>
+                            <option value="Andhra Pradesh" {% if request.args.get('state')=='Andhra Pradesh'
+                                %}selected{% endif %}>Andhra Pradesh</option>
+                            <option value="Arunachal Pradesh" {% if request.args.get('state')=='Arunachal Pradesh'
+                                %}selected{% endif %}>Arunachal Pradesh</option>
+                            <option value="Assam" {% if request.args.get('state')=='Assam' %}selected{% endif %}>Assam
+                            </option>
+                            <option value="Bihar" {% if request.args.get('state')=='Bihar' %}selected{% endif %}>Bihar
+                            </option>
+                            <option value="Chhattisgarh" {% if request.args.get('state')=='Chhattisgarh' %}selected{%
+                                endif %}>Chhattisgarh</option>
+                            <option value="Goa" {% if request.args.get('state')=='Goa' %}selected{% endif %}>Goa
+                            </option>
+                            <option value="Gujarat" {% if request.args.get('state')=='Gujarat' %}selected{% endif %}>
+                                Gujarat</option>
+                            <option value="Haryana" {% if request.args.get('state')=='Haryana' %}selected{% endif %}>
+                                Haryana</option>
+                            <option value="Himachal Pradesh" {% if request.args.get('state')=='Himachal Pradesh'
+                                %}selected{% endif %}>Himachal Pradesh</option>
+                            <option value="Jharkhand" {% if request.args.get('state')=='Jharkhand' %}selected{% endif
+                                %}>Jharkhand</option>
+                            <option value="Karnataka" {% if request.args.get('state')=='Karnataka' %}selected{% endif
+                                %}>Karnataka</option>
+                            <option value="Kerala" {% if request.args.get('state')=='Kerala' %}selected{% endif %}>
+                                Kerala</option>
+                            <option value="Madhya Pradesh" {% if request.args.get('state')=='Madhya Pradesh'
+                                %}selected{% endif %}>Madhya Pradesh</option>
+                            <option value="Maharashtra" {% if request.args.get('state')=='Maharashtra' %}selected{%
+                                endif %}>Maharashtra</option>
+                            <option value="Manipur" {% if request.args.get('state')=='Manipur' %}selected{% endif %}>
+                                Manipur</option>
+                            <option value="Meghalaya" {% if request.args.get('state')=='Meghalaya' %}selected{% endif
+                                %}>Meghalaya</option>
+                            <option value="Mizoram" {% if request.args.get('state')=='Mizoram' %}selected{% endif %}>
+                                Mizoram</option>
+                            <option value="Nagaland" {% if request.args.get('state')=='Nagaland' %}selected{% endif %}>
+                                Nagaland</option>
+                            <option value="Odisha" {% if request.args.get('state')=='Odisha' %}selected{% endif %}>
+                                Odisha</option>
+                            <option value="Punjab" {% if request.args.get('state')=='Punjab' %}selected{% endif %}>
+                                Punjab</option>
+                            <option value="Rajasthan" {% if request.args.get('state')=='Rajasthan' %}selected{% endif
+                                %}>Rajasthan</option>
+                            <option value="Sikkim" {% if request.args.get('state')=='Sikkim' %}selected{% endif %}>
+                                Sikkim</option>
+                            <option value="Tamil Nadu" {% if request.args.get('state')=='Tamil Nadu' %}selected{% endif
+                                %}>Tamil Nadu</option>
+                            <option value="Telangana" {% if request.args.get('state')=='Telangana' %}selected{% endif
+                                %}>Telangana</option>
+                            <option value="Tripura" {% if request.args.get('state')=='Tripura' %}selected{% endif %}>
+                                Tripura</option>
+                            <option value="Uttar Pradesh" {% if request.args.get('state')=='Uttar Pradesh' %}selected{%
+                                endif %}>Uttar Pradesh</option>
+                            <option value="Uttarakhand" {% if request.args.get('state')=='Uttarakhand' %}selected{%
+                                endif %}>Uttarakhand</option>
+                            <option value="West Bengal" {% if request.args.get('state')=='West Bengal' %}selected{%
+                                endif %}>West Bengal</option>
+                            <option value="Andaman and Nicobar Islands" {% if
+                                request.args.get('state')=='Andaman and Nicobar Islands' %}selected{% endif %}>Andaman
+                                and Nicobar Islands</option>
+                            <option value="Chandigarh" {% if request.args.get('state')=='Chandigarh' %}selected{% endif
+                                %}>Chandigarh</option>
+                            <option value="Dadra and Nagar Haveli and Daman and Diu" {% if
+                                request.args.get('state')=='Dadra and Nagar Haveli and Daman and Diu' %}selected{% endif
+                                %}>Dadra and Nagar Haveli and Daman and Diu</option>
+                            <option value="Delhi" {% if request.args.get('state')=='Delhi' %}selected{% endif %}>Delhi
+                            </option>
+                            <option value="Jammu and Kashmir" {% if request.args.get('state')=='Jammu and Kashmir'
+                                %}selected{% endif %}>Jammu and Kashmir</option>
+                            <option value="Ladakh" {% if request.args.get('state')=='Ladakh' %}selected{% endif %}>
+                                Ladakh</option>
+                            <option value="Lakshadweep" {% if request.args.get('state')=='Lakshadweep' %}selected{%
+                                endif %}>Lakshadweep</option>
+                            <option value="Puducherry" {% if request.args.get('state')=='Puducherry' %}selected{% endif
+                                %}>Puducherry</option>
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <input type="text" class="form-control" id="city" name="city" placeholder="City *" required
+                            value="{{ request.args.get('city', '') }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <input type="text" class="form-control" id="zip_code" name="zip_code" placeholder="Zip Code"
+                            value="{{ request.args.get('zip_code', '') }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="street_name" name="street_name"
+                            placeholder="Street Name" value="{{ request.args.get('street_name', '') }}">
+                    </div>
+
+                    <div class="col-md-1 d-grid">
+                        <button type="submit" class="btn btn-warning">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <br>
+
+    {% if parking_lots %}
+    <!-- Available Parking Lots -->
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="mt-1">Available Parking Lots</h2>
+            <br>
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-3">
+                {% for parking_lot in parking_lots %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title mb-3">Parking #{{ parking_lot.id }}</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="bi bi-geo-alt-fill text-secondary me-2"></i>
+                                    <span class="fw-bold">Prime Loc:</span> {{ parking_lot.prime_location_name }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-map-fill text-secondary me-2"></i>
+                                    <span class="fw-bold">Address:</span>
+                                    {{ parking_lot.street_name }}, {{ parking_lot.city }}, {{ parking_lot.state }} - {{
+                                    parking_lot.zip_code }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-parking-fill text-secondary me-2"></i>
+                                    <span class="fw-bold">Status:</span>
+                                    {% set occupied_spots = parking_lot.active_spots | selectattr('status', 'equalto',
+                                    'O') | list | length %}
+                                    {{ occupied_spots }} / {{ parking_lot.active_spots | length }} Occupied
+                                </li>
+                            </ul>
+                            <div class="mt-auto d-flex justify-content-between gap-2">
+
+                                <!-- Reserve Modal -->
+                                <div class="modal fade" id="reserveModal{{ parking_lot.id }}" tabindex="-1"
+                                    aria-labelledby="reserveModalLabel{{ parking_lot.id }}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content shadow-lg border-0">
+                                            <form method="POST"
+                                                action="{{ url_for('reserve_parking_lot', parking_lot_id=parking_lot.id) }}">
+                                                <!-- Header -->
+                                                <div class="modal-header bg-primary text-white">
+                                                    <h5 class="modal-title fw-bold d-flex align-items-center"
+                                                        id="reserveModalLabel{{ parking_lot.id }}">
+                                                        <i class="bi bi-calendar-plus-fill me-2"></i>
+                                                        Reserve Lot #{{ parking_lot.id }}
+                                                    </h5>
+                                                    <button type="button" class="btn-close btn-close-white"
+                                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+
+                                                <!-- Body -->
+                                                <div class="modal-body">
+                                                    <div class="row g-3">
+
+                                                        <!-- Prime Location -->
+                                                        <div class="col-12">
+                                                            <label class="form-label fw-semibold">
+                                                                <i
+                                                                    class="bi bi-geo-alt-fill me-2 text-secondary"></i>Prime
+                                                                Location
+                                                            </label>
+                                                            <div class="form-control bg-light">
+                                                                {{ parking_lot.prime_location_name }}
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Full Address -->
+                                                        <div class="col-12">
+                                                            <label class="form-label fw-semibold">
+                                                                <i class="bi bi-map-fill me-2 text-secondary"></i>Full
+                                                                Address
+                                                            </label>
+                                                            <div class="form-control bg-light">
+                                                                {{ parking_lot.street_name }}, {{ parking_lot.city }},
+                                                                {{ parking_lot.state }} - {{ parking_lot.zip_code }}
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Status -->
+                                                        <div class="col-6">
+                                                            <label class="form-label fw-semibold">
+                                                                <i
+                                                                    class="bi bi-parking-fill me-2 text-secondary"></i>Status
+                                                            </label>
+                                                            <div class="form-control bg-light">
+                                                                {% set occupied_spots = parking_lot.active_spots |
+                                                                selectattr('status', 'equalto', 'O') | list | length %}
+                                                                {{ occupied_spots }} / {{ parking_lot.active_spots |
+                                                                length }} Occupied
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Price -->
+                                                        <div class="col-6">
+                                                            <label class="form-label fw-semibold">
+                                                                <i class="bi bi-cash-coin me-2 text-secondary"></i>Price
+                                                                per Spot
+                                                            </label>
+                                                            <div class="form-control bg-light text-primary fw-bold">
+                                                                ₹{{ "{:.2f}".format(parking_lot.price) }}
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Vehicle Number -->
+                                                        <div class="col-12">
+                                                            <label for="vehicle_number_{{ parking_lot.id }}"
+                                                                class="form-label fw-semibold">
+                                                                <i
+                                                                    class="bi bi-car-front-fill me-2 text-secondary"></i>Vehicle
+                                                                Number
+                                                            </label>
+                                                            <input type="text" name="vehicle_number"
+                                                                id="vehicle_number_{{ parking_lot.id }}"
+                                                                class="form-control"
+                                                                placeholder="Enter your vehicle number" required>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                                <!-- Footer -->
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="btn btn-success w-100 fw-semibold">
+                                                        <i class="bi bi-check-circle-fill me-2"></i>Confirm Booking
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="btn btn-warning fw-semibold w-50" data-bs-toggle="modal"
+                                    data-bs-target="#reserveModal{{ parking_lot.id }}">
+                                    <i class="bi bi-calendar-check-fill me-1"></i> Reserve
+                                </button>
+
+                                <a href="{{ url_for('view_parking_lot_user', 
+                                        parking_lot_id=parking_lot.id,
+                                        state=request.args.get('state', ''),
+                                        city=request.args.get('city', ''),
+                                        zip_code=request.args.get('zip_code', ''),
+                                        street_name=request.args.get('street_name', '')
+                                    ) }}" class="btn btn-success fw-semibold w-50">
+                                    <i class="bi bi-eye-fill me-1"></i> Details
+                                </a>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- For showing all bookings -->
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+            <h2 class="mt-1">Your Booking History</h2>
+            <p class="text-muted" style="margin-top:10px;">You can see your ongoing and completed bookings.</p>
+            {% if current_user.reservations %}
+            {% set total_cost = current_user.reservations | map(attribute='final_cost') | select | sum %}
+            <div class="mb-4">
+                <div class="d-flex flex-column flex-md-row align-items-start gap-2 border-bottom pb-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-cash-coin fs-5 text-primary me-2"></i>
+                        <span class="fw-semibold text-secondary" style="font-size: 1.1rem;">
+                            Total Cost of Reservations -
+                        </span>
+                    </div>
+                    <span class="fw-bold text-primary ms-md-4" style="font-size: 1.25rem;">
+                        ₹{{ '%.2f'|format(total_cost) }}
+                    </span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover table-sm" style="font-size: 0.90rem;">
+                    <thead class="table-success">
+                        <tr>
+                            <th>Res. ID</th>
+                            <th>Lot ID - Prime Loc. </th>
+                            <th>Spot ID</th>
+                            <th class="text-center align-middle">Address</th>
+                            <th>Vehicle Number</th>
+                            <th>Parking Time</th>
+                            <th>Leaving Time</th>
+                            <th>Status</th>
+                            <th>Final Cost</th>
+
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reservation in sorted_reservations %}
+                        <tr>
+                            <td class="text-center align-middle">{{ reservation.id }}</td>
+                            <td class="text-wrap text-center align-middle" style="max-width: 200px;"> {{
+                                reservation.parking_spot.parking_lot.id }} - {{
+                                reservation.parking_spot.parking_lot.prime_location_name }} </td>
+                            <td class="text-center align-middle">{{ reservation.parking_spot.id }}</td>
+                            <td class="text-wrap text-center align-middle" style="min-width: 200px;">
+                                {{ reservation.parking_spot.parking_lot.street_name }}<br>
+                                {{ reservation.parking_spot.parking_lot.city }},
+                                {{ reservation.parking_spot.parking_lot.state }} -
+                                {{ reservation.parking_spot.parking_lot.zip_code }}
+                            </td>
+                            <td class="text-center align-middle">{{ reservation.vehicle_number }}</td>
+                            <td class="text-center align-middle">{{
+                                reservation.parking_time_stamp.strftime('%Y-%m-%d')}} <br>
+                                {{ reservation.parking_time_stamp.strftime('%H:%M') }}
+                            </td>
+                            <td class="text-center align-middle">
+                                {% if reservation.leaving_time_stamp %}
+                                {{ reservation.leaving_time_stamp.strftime('%Y-%m-%d') }} <br>
+                                {{ reservation.leaving_time_stamp.strftime('%H:%M') }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td class="text-center align-middle">
+                                {% if reservation.leaving_time_stamp %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>Completed
+                                </span>
+                                {% else %}
+                                <button type="button" class="btn p-0 bg-transparent border-0" data-bs-toggle="modal"
+                                    data-bs-target="#releaseModal{{ reservation.id }}">
+                                    <span
+                                        class="badge bg-warning text-dark d-inline-flex align-items-center px-2 py-1 shadow-sm">
+                                        <i class="bi bi-box-arrow-right me-1"></i>
+                                        <strong>Release</strong>
+                                    </span>
+                                </button>
+
+                                <!-- Modal confirmation -->
+                                <div class="modal fade" id="releaseModal{{ reservation.id }}" tabindex="-1" aria-labelledby="releaseModalLabel{{ reservation.id }}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                      <div class="modal-content">
+                                        <!-- Header -->
+                                        <div class="modal-header bg-primary text-white">
+                                          <h5 class="modal-title fw-bold d-flex align-items-center" id="releaseModalLabel{{ reservation.id }}">
+                                            <i class="bi bi-exclamation-circle-fill me-2"></i>Release Spot #{{ reservation.parking_spot.id }}
+                                          </h5>
+                                          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <!-- Body -->
+                                        <div class="modal-body">
+                                          <div class="row g-3">
+                                            <!-- Vehicle Number -->
+                                            <div class="col-12">
+                                              <label class="form-label fw-semibold">
+                                                <i class="bi bi-car-front-fill me-2 text-secondary"></i>Vehicle Number
+                                              </label>
+                                              <div class="form-control bg-light">{{ reservation.vehicle_number }}</div>
+                                            </div>
+                                  
+                                            <!-- Duration -->
+                                            {% set diff = now() - reservation.parking_time_stamp %}
+                                            {% set mins = (diff.total_seconds()/60)|round %}
+                                            {% set hrs = mins // 60 %}
+                                            {% set rem = mins % 60 %}
+                                            <div class="col-12 col-md-6">
+                                              <label class="form-label fw-semibold">
+                                                <i class="bi bi-clock-history me-2 text-secondary"></i>Duration
+                                              </label>
+                                              <div class="form-control bg-light">
+                                                {{ hrs }}h {{ rem }}m
+                                              </div>
+                                            </div>
+                                  
+                                            <!-- Current Price -->
+                                            {% set cost = (diff.total_seconds()/3600) * reservation.parking_spot.parking_lot.price %}
+                                            <div class="col-12 col-md-6">
+                                              <label class="form-label fw-semibold">
+                                                <i class="bi bi-cash-coin me-2 text-secondary"></i> Hourly Price
+                                              </label>
+                                              <div class="form-control bg-light">
+                                                ₹{{ reservation.parking_spot.parking_lot.price }}
+                                              </div>
+                                            </div>
+                                  
+                                            <!-- Info -->
+                                            <div class="col-12">
+                                              <div class="alert alert-info d-flex align-items-center mb-0">
+                                                <i class="bi bi-info-circle-fill me-2"></i>
+                                                You will be charged around
+                                                <span class="ms-1 text-primary fw-bold">₹{{ cost|round(2) }}</span>.
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <!-- Footer -->
+                                        <div class="modal-footer">
+                                          <a href="{{ url_for('release_parking_spot', parking_spot_id=reservation.parking_spot_id) }}"
+                                             class="btn btn-success w-100 fw-semibold">
+                                            <i class="bi bi-check-circle-fill me-2"></i>Confirm Release
+                                          </a>
+                                          <button type="button" class="btn btn-outline-secondary w-100" data-bs-dismiss="modal">
+                                            <i class="bi bi-x-circle-fill me-2"></i>Cancel
+                                          </button>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                {% endif %}
+                            </td>
+                            {% if reservation.final_cost %}
+                            <td class="text-center align-middle text-primary fw-bold"> ₹{{ reservation.final_cost }}
+                            </td>
+                            {% else %}
+                            <td class="text-center align-middle"> - </td>
+                            {% endif %}
+
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-muted text-center mt-5 mb-5 fs-5">
+                <i class="bi bi-clock-history me-2"></i> No reservations found.
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "admin_base.html" %}
+
+{% block title %} View Users {% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <div class="card shadow-md">
+        <div class="card-body p-4">
+            <h4 class="mb-3">List of All Reservations</h4>
+            {% if reservations %}
+            {% set total_cost = reservations | map(attribute='final_cost') | select | sum %}
+            <div class="mb-4">
+                <div class="d-flex flex-column flex-md-row align-items-start gap-2 border-bottom pb-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-cash-coin fs-5 text-primary me-2"></i>
+                        <span class="fw-semibold text-secondary" style="font-size: 1.1rem;">
+                            Total Cost of all Reservations -
+                        </span>
+                    </div>
+                    <span class="fw-bold text-primary ms-md-4" style="font-size: 1.25rem;">
+                        ₹{{ '%.2f'|format(total_cost) }}
+                    </span>
+                </div>
+            </div>
+
+
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover" id="reservationTable"
+                    style="font-size: 0.90rem;">
+
+                        <!-- Search Fields -->
+                        <form class="row gy-2 gx-3 align-items-center mb-3">
+                            <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                                <div class="input-group" style="width: 220px;">
+                                  <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                                  <input type="text" id="searchResId" class="form-control" placeholder="Reservation ID">
+                                </div>
+                                <div class="input-group" style="width: 220px;">
+                                  <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+                                  <input type="text" id="searchUserId" class="form-control" placeholder="User ID">
+                                </div>
+                                <div class="input-group" style="width: 220px;">
+                                  <span class="input-group-text"><i class="bi bi-buildings"></i></span>
+                                  <input type="text" id="searchLotId" class="form-control" placeholder="Lot ID">
+                                </div>
+                                <div class="input-group" style="width: 220px;">
+                                  <span class="input-group-text"><i class="bi bi-pin-map"></i></span>
+                                  <input type="text" id="searchSpotId" class="form-control" placeholder="Spot ID">
+                                </div>
+                              </div>
+                              
+                        </form>
+
+                        <thead class="table-success">
+
+                        <tr>
+                            <th>Res. ID</th>
+                            <th>User ID</th>
+                            <th>Lot ID</th>
+                            <th>Spot ID</th>
+                            <th class="text-center align-middle">Address</th>
+                            <th>Parking Time</th>
+                            <th>Leaving Time</th>
+                            <th>Status</th>
+                            <th>Final Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reservation in reservations %}
+                        <tr>
+                            <td class="text-center align-middle">{{ reservation.id }}</td>
+                            <td class="text-wrap text-center align-middle" style="max-width: 150px;">
+                                {{ reservation.user_id }}
+                            </td>
+                            <td class="text-wrap text-center align-middle" style="max-width: 150px;">
+                                {{reservation.parking_spot.parking_lot.id }}
+
+
+                            </td>
+                            <td class="text-center align-middle">{{ reservation.parking_spot.id }}</td>
+                            <td class="text-wrap text-center align-middle" style="min-width: 200px;">
+                                {{ reservation.parking_spot.parking_lot.prime_location_name }} <br>
+                                {{ reservation.parking_spot.parking_lot.street_name }}<br>
+                                {{ reservation.parking_spot.parking_lot.city }},
+                                {{ reservation.parking_spot.parking_lot.state }} -
+                                {{ reservation.parking_spot.parking_lot.zip_code }}
+                            </td>
+                            <td class="text-center align-middle">{{
+                                reservation.parking_time_stamp.strftime('%Y-%m-%d')}} <br>
+                                {{ reservation.parking_time_stamp.strftime('%H:%M') }}
+                            </td>
+                            <td class="text-center align-middle">
+                                {% if reservation.leaving_time_stamp %}
+                                {{ reservation.leaving_time_stamp.strftime('%Y-%m-%d') }} <br>
+                                {{ reservation.leaving_time_stamp.strftime('%H:%M') }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td class="text-center align-middle">
+                                {% if reservation.leaving_time_stamp %}
+                                <span class="badge bg-success mb-1">
+                                    <i class="bi bi-check-circle me-1"></i>Completed
+                                </span><br>
+                                <small class="text-muted">
+                                    {% set total_minutes = ((reservation.leaving_time_stamp -
+                                    reservation.parking_time_stamp).total_seconds() / 60) | round %}
+                                    {% set hours = total_minutes // 60 %}
+                                    {% set minutes = total_minutes % 60 %}
+                                    {{ hours }}h {{ minutes }}m used
+                                </small>
+                                {% else %}
+                                <span class="badge bg-warning text-black">
+                                    <i class="bi bi-clock me-1"></i>Ongoing
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            {% if reservation.final_cost %}
+                            <td class="text-center align-middle text-primary fw-bold"> ₹{{ reservation.final_cost }}
+                            </td>
+                            {% else %}
+                            <td class="text-center align-middle"> - </td>
+                            {% endif %}
+
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No reservations found for this user.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Filtering script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const resIdInput = document.getElementById("searchResId");
+        const userIdInput = document.getElementById("searchUserId");
+        const lotIdInput = document.getElementById("searchLotId");
+        const spotIdInput = document.getElementById("searchSpotId");
+        const rows = document.querySelectorAll("#reservationTable tbody tr");
+
+        function filterTable() {
+            const resId = resIdInput.value.toLowerCase();
+            const userId = userIdInput.value.toLowerCase();
+            const lotId = lotIdInput.value.toLowerCase();
+            const spotId = spotIdInput.value.toLowerCase();
+
+            rows.forEach(row => {
+                const resIdCell = row.cells[0].innerText.toLowerCase();   // Reservation ID
+                const userIdCell = row.cells[1].innerText.toLowerCase();  // User ID
+                const lotIdCell = row.cells[2].innerText.toLowerCase();   // Lot ID
+                const spotIdCell = row.cells[3].innerText.toLowerCase();  // Spot ID
+
+                const matches = (!resId || resIdCell.includes(resId)) &&
+                    (!userId || userIdCell.includes(userId)) &&
+                    (!lotId || lotIdCell.includes(lotId)) &&
+                    (!spotId || spotIdCell.includes(spotId));
+
+                row.style.display = matches ? "" : "none";
+            });
+        }
+
+        [resIdInput, userIdInput, lotIdInput, spotIdInput].forEach(input => {
+            input.addEventListener("input", filterTable);
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "admin_base.html" %}
+
+{% block title %}View Parking Lot #{{ parking_lot.id }}{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        {% if deletion_success_msg %}
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ deletion_success_msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% elif deletion_error_msg %}
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ deletion_error_msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endif %}
+        <div class="card shadow-md">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4 text-primary" style="font-size: 1.5rem;">Parking Lot #{{ parking_lot.id }}</h2>
+                <ul class="list-unstyled">
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-geo-alt-fill text-secondary me-2"></i>
+                        <span class="font-weight-bold me-1">Prime Location:</span>
+                        <span>{{ parking_lot.prime_location_name }}</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-map-fill text-secondary me-2"></i>
+                        <span class="font-weight-bold me-1">Address:</span>
+                        <span>{{ parking_lot.address }}</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-signpost-2 me-2"></i>
+                        <span class="font-weight-bold me-1">Zip Code:</span>
+                        <span>{{ parking_lot.zip_code }}</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-cash me-2"></i>
+                        <span class="font-weight-bold me-1">Price:</span>
+                        <span>₹{{ "{:,.2f}".format(parking_lot.price) }}</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-list-ol me-2"></i>
+                        <span class="font-weight-bold me-1">Total Spots:</span>
+                        <span>{{ parking_lot.active_spots | length }}</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-car-front-fill me-2"></i>
+                        <span class="font-weight-bold me-1">Occupied Spots:</span>
+                        <span>{{ parking_lot.active_spots | selectattr('status', 'equalto', 'O') | list | length }}</span>
+                    </li>
+                </ul>
+
+                <h4 class="mt-4 mb-3">Parking Spots:</h4>
+                <div class="spots-container d-flex flex-wrap gap-2">
+                    {% for parking_spot in parking_lot.active_spots %}
+                        <a href="{{ url_for('view_parking_spot', parking_lot_id=parking_lot.id, parking_spot_id=parking_spot.id) }}"
+                           style="width: 40px; height: 40px; font-weight: bold;"
+                           class="spot-box d-flex justify-content-center align-items-center rounded text-white text-decoration-none {% if parking_spot.status == 'A' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ parking_spot.id }}
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-5">
+                    <a href="{{ url_for('dashboard_admin') }}" class="btn btn-secondary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+<style>
+
+.spot-box {
+    width: 50px; /* Increased size of spot boxes */
+    height: 50px;
+    font-size: 1rem;  /* Increased font size for spot number */
+}
+.spots-container {
+    gap: 0.5rem; /* More consistent gap */
+    margin-top: 1rem;
+}
+</style>
